@@ -25,7 +25,7 @@ python3 ci/marble-build.py --plan
 | --- | --- |
 | 设备树 | [dtbo.py](../ci/dtbo.py) 下载固定版本的签名 DTBO，核对摘要和 AVB，使用 DTC 1.7.2 往返检查 9 个覆盖层，保留原镜像字节。 |
 | 源码 | [upstream-lock.json](../config/upstream-lock.json) 固定内核、外置驱动与 Clang r510928。合入 stable 增量后核对 Git 树，再应用设备补丁。Nova 版本单独见 [nova-lock.json](../config/nova-lock.json)。 |
-| 配置 | 从 [config/kernels](../config/kernels/) 读取对应版本的基础配置，合入 `marble66-thin.fragment`，Nova 再合入 `nova-full.fragment`。以 `olddefconfig` 后归档的 `.config` 为准。 |
+| 配置 | 从 [config/kernels](../config/kernels/) 读取对应版本的基础配置，合入 `marble66-thin.fragment` 和 `droidspaces.fragment`，Nova 再合入 `nova-full.fragment`。Droidspaces 的 kABI 补丁在 stable 树校验后应用，见 [Droidspaces 支持](DROIDSPACES.zh.md)。以 `olddefconfig` 后归档的 `.config` 为准。 |
 | 编译 | [marble-build.py](../ci/marble-build.py) 先编译 Image 与树内模块，核对 Image 内嵌证书后再按 [依赖顺序](../config/platform-build-plan.json) 编译外置驱动。 |
 | 签名 | [marble_sign.py](../ci/marble_sign.py) 先移除模块调试段，再使用本次构建的密钥签名。[marble-verify.py](../ci/marble-verify.py) 核对 CMS、模块名称、vermagic、显示与 WALT 符号。 |
 

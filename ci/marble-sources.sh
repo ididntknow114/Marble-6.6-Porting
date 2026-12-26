@@ -24,6 +24,8 @@ ln -s src sm8450
 git -C src apply --index "$repo/patches/kernel/stable-6.6.165.patch"
 test "$(git -C src write-tree)" = "$(jq -r '.stable.merged_tree' "$repo/config/upstream-lock.json")"
 grep -qx 'SUBLEVEL = 165' src/Makefile
+# Droidspaces: keep task_struct ABI unchanged while enabling CONFIG_SYSVIPC.
+git -C src apply "$repo/patches/kernel/droidspaces-sysvipc-kabi.patch"
 git -C src apply "$repo/patches/kernel/ufs-resume.patch"
 git -C src apply --exclude='KernelSU/*' "$repo/patches/kernel/seccomp-detached-filter.patch"
 git -C src apply "$repo/patches/thinlto/kernel.patch"
@@ -69,7 +71,8 @@ git -C src apply "$repo/patches/kernel/marble-minet.patch"
 cp "$repo/net/"{marble_flow.h,marble_minet.c,marble_miwill.c} src/net/
 cp "$repo/config/kernels/abi_symbollist.raw" src/
 mkdir out
-fragments=("$repo/config/kernels/$VARIANT.config" "$repo/config/kernels/marble66-thin.fragment")
+fragments=("$repo/config/kernels/$VARIANT.config" "$repo/config/kernels/marble66-thin.fragment"
+           "$repo/config/kernels/droidspaces.fragment")
 if [ "$VARIANT" = nova ]; then
     fragments+=("$repo/config/kernels/nova-full.fragment")
 fi

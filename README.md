@@ -21,6 +21,7 @@ Redmi Note 12 Turbo / POCO F5（`marble`，SM7475）的 Linux **6.6.165-4k-marbl
 - **调度与内存**　Clang ThinLTO、WALT core_ctl、基于每核快照的 MI_DCVS_ARBI、MGLRU 和以 LZ4 为主算法的 ZRAM。回写与二次重压缩由 ROM 初始化。
 - **充电与指纹**　关闭本机不支持的无线充电路径，恢复 `xiaomi-fingerprint` 的 `fingerdown` 事件接口。
 - **冻结与网络**　Millet 使用 Netlink 31，保留 30 给 CESIUM。内建 Minet 和 MiWiLL，提供原版 `minetd` 需要的两组 Generic Netlink 接口。ROM 端配对要求和验证范围见[集成说明](docs/BUILD.zh.md#rom-配套)。
+- **容器**　Rootless 与 Nova 都带 Droidspaces 支持：SYSVIPC、IPC/PID 命名空间、devtmpfs、user namespace、IPv6 NAT、macvlan 与 UFW/Fail2Ban 匹配。`task_struct` 通过 kABI 保留槽保持兼容，`--cpus`/`--pids-limit` 因会破坏 KMI 而不启用，见 [Droidspaces 支持](docs/DROIDSPACES.zh.md)。
 
 ## 从哪里开始
 

@@ -84,6 +84,14 @@ def build(stage):
     required.add("CONFIG_MARBLE_MILLET=y")
     required.update({"CONFIG_NETFILTER=y", "CONFIG_IPV6=y", "CONFIG_NETDEVICES=y",
                      "CONFIG_NF_SOCKET_IPV4=y", "CONFIG_NF_SOCKET_IPV6=y"})
+    required.update({"CONFIG_SYSVIPC=y", "CONFIG_POSIX_MQUEUE=y", "CONFIG_IPC_NS=y",
+                     "CONFIG_DEVTMPFS=y", "CONFIG_USER_NS=y", "CONFIG_MACVLAN=y",
+                     "CONFIG_TMPFS_POSIX_ACL=y", "CONFIG_TMPFS_XATTR=y",
+                     "CONFIG_NETFILTER_XT_MATCH_ADDRTYPE=y", "CONFIG_IP6_NF_NAT=y",
+                     "CONFIG_IP6_NF_TARGET_MASQUERADE=y",
+                     "CONFIG_NETFILTER_XT_TARGET_LOG=y", "CONFIG_NETFILTER_XT_MATCH_RECENT=y",
+                     "CONFIG_IP_SET=y", "CONFIG_IP_SET_HASH_IP=y", "CONFIG_IP_SET_HASH_NET=y",
+                     "CONFIG_NETFILTER_XT_SET=y"})
     if required - actual:
         raise ValueError(sorted(required - actual))
     if nova:
@@ -116,6 +124,10 @@ def build(stage):
                 not nova and line.startswith("CONFIG_") and "SUSFS" in line) or line.startswith(
                 "CONFIG_ARCH_HAS_NONLEAF_PMD_YOUNG="):
             raise ValueError(f"Unexpected root or MGLRU setting: {line}")
+        # Droidspaces on a GKI tree must not enable these: they resize
+        # scheduler/cgroup structures and the frozen Marble KMI would change.
+        if line.startswith(("CONFIG_CFS_BANDWIDTH=", "CONFIG_CGROUP_PIDS=")):
+            raise ValueError(f"Droidspaces kABI-breaking option enabled: {line}")
     if "CONFIG_QCOM_HYP_CORE_CTL=y" not in actual:
         print("::warning::Haven hyp_core_ctl unavailable on this tree. WALT core_ctl only.", flush=True)
     subprocess.run(base + ["Image", "modules"], check=True)
